@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebula Supreme - Audio Dynamic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Goldman:wght@400;700&family=Chakra+Petch:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-red: #ff0044;
+        }
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #020617;
+            font-family: 'Chakra Petch', sans-serif;
+            touch-action: none;
+            cursor: crosshair;
+        }
+        canvas {
+            display: block;
+        }
+        h1, h2, .font-tech { font-family: 'Goldman', cursive; }
+        .sci-fi-button {
+            pointer-events: all;
+            position: relative;
+            padding: 18px 40px;
+            background: rgba(2, 6, 23, 0.8);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: 'Goldman', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+            font-size: 0.8rem;
+        }
+        .sci-fi-button:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+            transform: translateY(-2px);
+        }
+        .menu-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(7, 8, 22, 0.98) 0%, rgba(0, 0, 0, 1) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: all;
+            z-index: 20;
+        }
+        #settings-modal {
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid var(--neon-blue);
+            padding: 35px;
+            width: 420px;
+            backdrop-blur: 20px;
+            clip-path: polygon(0 0, 92% 0, 100% 8%, 100% 100%, 8% 100%, 0 92%);
+        }
+        input[type="range"] { accent-color: var(--neon-blue); }
+        .settings-btn {
+            pointer-events: all;
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="level-msg" class="hidden"></div>
+
+    <div id="ui-layer" class="absolute top-0 left-0 w-full h-full pointer-events-none p-8 flex flex-col justify-between z-10 text-white">
+        <div class="flex justify-between items-start">
+            <div class="bg-black/60 p-5 border-l-4 border-cyan-500">
+                <h1 class="text-[10px] tracking-[0.3em] text-cyan-500 font-bold uppercase">Sistemas de Combate</h1>
+                <div id="score" class="text-4xl font-black">000000</div>
+                <div class="text-xs text-cyan-700 font-bold mt-1 uppercase">Sector <span id="level" class="text-white">01</span></div>
+            </div>
+            
+            <div class="flex flex-col items-end gap-2">
+                <button id="open-settings" class="settings-btn mb-4 pointer-events-auto">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+                <div class="text-[10px] font-bold text-white/50 uppercase">Blindaje del Casco</div>
+                <div class="w-64 h-2 bg-cyan-950 border border-cyan-500/30 overflow-hidden">
+                    <div id="health-bar" class="h-full bg-cyan-400 transition-all duration-300" style="width: 100%"></div>
+                </div>
+                <div id="powerup-status" class="text-xs font-bold text-yellow-400 h-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menú Principal -->
+    <div id="main-menu" class="menu-overlay">
+        <h1 class="text-8xl font-black text-white italic tracking-tighter mb-8 text-center">NEBULA<br><span class="text-cyan-400">SUPREME</span></h1>
+        <button id="start-btn" class="sci-fi-button">INICIAR MISIÓN</button>
+    </div>
+
+    <!-- Ajustes -->
+    <div id="settings-menu" class="menu-overlay hidden">
+        <div id="settings-modal">
+            <h2 class="text-xl font-tech text-white mb-6 uppercase tracking-widest border-b border-cyan-500 pb-2">Configuración</h2>
+            <div class="mb-8">
+                <div class="flex justify-between mb-4">
+                    <label class="text-xs font-bold text-cyan-500 uppercase">Volumen Maestro</label>
+                    <span id="vol-value" class="text-xs text-white">70%</span>
+                </div>
+                <input type="range" id="sound-range" class="w-full h-1 bg-cyan-900 appearance-none cursor-pointer" min="0" max="100" value="70">
+            </div>
+            <div class="flex flex-col gap-3">
+                <button id="close-settings" class="w-full p-3 bg-cyan-500 text-black font-bold uppercase text-sm">Volver al Juego</button>
+                <button id="quit-to-menu" class="w-full p-2 border border-red-500/50 text-red-500 text-[10px] uppercase font-bold">Abandonar Misión</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fin del Juego -->
+    <div id="game-over" class="menu-overlay hidden">
+        <h1 class="text-6xl font-black text-red-600 mb-2 italic">GAME OVER</h1>
+        <div class="text-white text-3xl font-tech mb-8" id="final-score">0</div>
+        <div class="flex gap-4">
+            <button id="restart-btn" class="sci-fi-button">REINTENTAR</button>
+            <button id="back-to-menu-btn" class="sci-fi-button !border-white/20 !text-white/40">MENÚ</button>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        // --- MOTOR DE AUDIO ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const masterGain = audioCtx.createGain();
+        masterGain.connect(audioCtx.destination);
+        masterGain.gain.value = 0.7; // Volumen inicial sincronizado con el UI
+
+        function playSFX(freq, type, duration, volume = 0.5, slide = 0) {
+            if (isPaused || !gameActive) return;
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            if (slide > 0) osc.frequency.exponentialRampToValueAtTime(slide, audioCtx.currentTime + duration);
+            g.gain.setValueAtTime(volume, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        let musicTimer;
+        function playMusicLoop() {
+            if (musicTimer) clearInterval(musicTimer);
+            let beat = 0;
+            const sequence = [110, 110, 130, 110, 146, 110, 110, 98]; 
+            musicTimer = setInterval(() => {
+                if (gameActive && !isPaused) {
+                    playSFX(sequence[beat % 8], 'triangle', 0.15, 0.2);
+                    if (beat % 4 === 0) playSFX(60, 'square', 0.1, 0.3); // Beat base
+                    beat++;
+                }
+            }, 250);
+        }
+
+        // --- MOTOR DEL JUEGO ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let gameActive = false, isPaused = false;
+        let score = 0, level = 1, health = 100, frameCount = 0;
+        let bullets = [], enemies = [], powerups = [], stars = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = Array.from({length: 150}, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                s: Math.random() * 2 + 1,
+                v: Math.random() * 3 + 0.5
+            }));
+        }
+        window.onresize = resize;
+        resize();
+
+        const player = { x: 0, y: 0, tx: 0, ty: 0, pw: null, pt: 0 };
+
+        window.onmousemove = (e) => {
+            player.tx = e.clientX;
+            player.ty = e.clientY;
+        };
+
+        function resetGame() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            score = 0; level = 1; health = 100;
+            bullets = []; enemies = []; powerups = [];
+            gameActive = true; isPaused = false;
+            player.x = canvas.width / 2; player.y = canvas.height - 100;
+            player.tx = player.x; player.ty = player.y;
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('settings-menu').classList.add('hidden');
+            document.getElementById('score').innerText = "000000";
+            updateUI();
+            playMusicLoop();
+            playSFX(440, 'sine', 0.5, 0.4, 880);
+        }
+
+        function updateUI() {
+            document.getElementById('health-bar').style.width = health + '%';
+            document.getElementById('level').innerText = level.toString().padStart(2, '0');
+        }
+
+        function shoot() {
+            const count = player.pw === 'triple' ? 3 : 1;
+            const angles = player.pw === 'triple' ? [-0.2, 0, 0.2] : [0];
+            angles.forEach(a => {
+                bullets.push({ x: player.x, y: player.y - 20, vx: Math.sin(a)*15, vy: -Math.cos(a)*15, isE: false });
+            });
+            playSFX(700 + Math.random()*200, 'sine', 0.1, 0.15, 100);
+        }
+
+        function update() {
+            if (!gameActive || isPaused) return;
+            frameCount++;
+
+            player.x += (player.tx - player.x) * 0.15;
+            player.y += (player.ty - player.y) * 0.15;
+
+            if (frameCount % 10 === 0) shoot();
+
+            stars.forEach(s => {
+                s.y += s.v;
+                if (s.y > canvas.height) s.y = 0;
+            });
+
+            bullets.forEach((b, i) => {
+                b.x += b.vx; b.y += b.vy;
+                if (b.y < 0 || b.y > canvas.height) bullets.splice(i, 1);
+                if (b.isE && Math.hypot(b.x - player.x, b.y - player.y) < 25) {
+                    health -= 5; bullets.splice(i, 1);
+                    playSFX(150, 'sawtooth', 0.1, 0.3);
+                    updateUI();
+                    if (health <= 0) gameOver();
+                }
+            });
+
+            if (frameCount % 40 === 0) {
+                enemies.push({ 
+                    x: Math.random() * canvas.width, y: -50, 
+                    v: 2 + Math.random() * 3, hp: 2, 
+                    st: Math.random() * 50 
+                });
+            }
+
+            enemies.forEach((e, i) => {
+                e.y += e.v;
+                e.st--;
+                if (e.st <= 0) {
+                    bullets.push({ x: e.x, y: e.y + 20, vx: 0, vy: 5, isE: true });
+                    e.st = 100;
+                }
+                if (e.y > canvas.height) enemies.splice(i, 1);
+                
+                bullets.forEach((b, bi) => {
+                    if (!b.isE && Math.hypot(b.x - e.x, b.y - e.y) < 30) {
+                        e.hp--; bullets.splice(bi, 1);
+                        if (e.hp <= 0) {
+                            score += 100;
+                            playSFX(80, 'square', 0.2, 0.2);
+                            enemies.splice(i, 1);
+                            document.getElementById('score').innerText = score.toString().padStart(6, '0');
+                            if (Math.random() < 0.1) powerups.push({ x: e.x, y: e.y, t: Math.random() > 0.5 ? 'triple' : 'health' });
+                            if (score % 3000 === 0) { level++; updateUI(); playSFX(600, 'sine', 0.5, 0.4, 1200); }
+                        }
+                    }
+                });
+            });
+
+            powerups.forEach((p, i) => {
+                p.y += 2;
+                if (Math.hypot(p.x - player.x, p.y - player.y) < 40) {
+                    if (p.t === 'triple') { player.pw = 'triple'; player.pt = 500; }
+                    else { health = Math.min(100, health + 20); updateUI(); }
+                    playSFX(500, 'sine', 0.3, 0.4, 1000);
+                    powerups.splice(i, 1);
+                }
+            });
+
+            if (player.pt > 0) {
+                player.pt--;
+                document.getElementById('powerup-status').innerText = `MODO TRIPLE: ${Math.ceil(player.pt/60)}s`;
+                if (player.pt === 0) { player.pw = null; document.getElementById('powerup-status').innerText = ""; }
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(s => {
+                ctx.fillStyle = 'white';
+                ctx.fillRect(s.x, s.y, s.s, s.s);
+            });
+
+            if (gameActive) {
+                // Player
+                ctx.strokeStyle = '#00f2ff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(player.x, player.y - 30);
+                ctx.lineTo(player.x - 25, player.y + 15);
+                ctx.lineTo(player.x + 25, player.y + 15);
+                ctx.closePath();
+                ctx.stroke();
+
+                // Bullets
+                bullets.forEach(b => {
+                    ctx.fillStyle = b.isE ? '#ff4444' : '#00f2ff';
+                    ctx.fillRect(b.x-2, b.y, 4, 15);
+                });
+
+                // Enemies
+                enemies.forEach(e => {
+                    ctx.fillStyle = '#ff4444';
+                    ctx.beginPath(); ctx.arc(e.x, e.y, 20, 0, Math.PI*2); ctx.fill();
+                });
+
+                // Powerups
+                powerups.forEach(p => {
+                    ctx.fillStyle = p.t === 'triple' ? '#fbbf24' : '#22c55e';
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI*2); ctx.fill();
+                });
+            }
+            requestAnimationFrame(() => { update(); draw(); });
+        }
+
+        function gameOver() {
+            gameActive = false;
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('game-over').classList.remove('hidden');
+            playSFX(100, 'sawtooth', 1, 0.5, 20);
+        }
+
+        // --- UI HANDLERS ---
+        document.getElementById('start-btn').onclick = resetGame;
+        document.getElementById('restart-btn').onclick = resetGame;
+        document.getElementById('back-to-menu-btn').onclick = () => {
+            gameActive = false;
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+        };
+        document.getElementById('open-settings').onclick = () => {
+            isPaused = true;
+            document.getElementById('settings-menu').classList.remove('hidden');
+        };
+        document.getElementById('close-settings').onclick = () => {
+            isPaused = false;
+            document.getElementById('settings-menu').classList.add('hidden');
+        };
+        document.getElementById('quit-to-menu').onclick = () => {
+            gameActive = false;
+            document.getElementById('settings-menu').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+        };
+
+        // ACTUALIZACIÓN DE VOLUMEN MAESTRO
+        document.getElementById('sound-range').oninput = (e) => {
+            const val = e.target.value;
+            document.getElementById('vol-value').innerText = val + '%';
+            // Conexión directa: el valor del slider afecta al masterGain en tiempo real
+            masterGain.gain.setTargetAtTime(val / 100, audioCtx.currentTime, 0.05);
+        };
+
+        draw();
+    </script>
+</body>
+</html>
